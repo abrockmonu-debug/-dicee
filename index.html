@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poop Anywhere Game</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        canvas {
+            border: 2px solid #555;
+            background-color: #eee;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .info-panel {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        .game-button {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        .game-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>The Poop Game</h1>
+    <canvas id="gameCanvas"></canvas>
+    <div class="info-panel">
+        <p>Poop Count: <span id="poop-count">0</span></p>
+    </div>
+    <button id="roll-button" class="game-button">Roll Dice</button>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const rollButton = document.getElementById('roll-button');
+        const poopCountDisplay = document.getElementById('poop-count');
+
+        const CANVAS_WIDTH = 500;
+        const CANVAS_HEIGHT = 250;
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+
+        let poopCount = 0;
+
+        const poopLocations = {
+            2: "Pooped in the bathtub.",
+            3: "Pooped on the welcome mat.",
+            4: "Pooped in a shoe.",
+            5: "Pooped on the bookshelf.",
+            6: "Pooped on the bed.",
+            7: "Pooped on the sofa.",
+            8: "Pooped in a plant pot.",
+            9: "Pooped on the kitchen counter.",
+            10: "Pooped in the cat litter.",
+            11: "Pooped in the swimming pool.",
+            12: "Pooped on the ceiling fan."
+        };
+
+        function drawDice(x, y, value) {
+            const size = 50;
+            const dotSize = 8;
+            const dotOffset = 15;
+
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(x, y, size, size);
+            ctx.fillStyle = '#333';
+
+            const dots = {
+                1: [[0, 0]],
+                2: [[-1, -1], [1, 1]],
+                3: [[-1, -1], [0, 0], [1, 1]],
+                4: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+                5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]],
+                6: [[-1, -1], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 1]]
+            };
+
+            const positions = dots[value] || [];
+            positions.forEach(pos => {
+                ctx.beginPath();
+                ctx.arc(x + size / 2 + pos[0] * dotOffset, y + size / 2 + pos[1] * dotOffset, dotSize, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawOutcome(dice1, dice2) {
+            ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+            
+            // Draw dice
+            const diceX1 = CANVAS_WIDTH / 2 - 80;
+            const diceX2 = CANVAS_WIDTH / 2 + 30;
+            drawDice(diceX1, 50, dice1);
+            drawDice(diceX2, 50, dice2);
+
+            // Draw text
+            const sum = dice1 + dice2;
+            const outcomeText = poopLocations[sum];
+            ctx.fillStyle = '#333';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`You rolled a total of ${sum}!`, CANVAS_WIDTH / 2, 140);
+            ctx.font = '24px Arial';
+            ctx.fillText(outcomeText, CANVAS_WIDTH / 2, 170);
+        }
+
+        rollButton.addEventListener('click', () => {
+            const dice1 = Math.floor(Math.random() * 6) + 1;
+            const dice2 = Math.floor(Math.random() * 6) + 1;
+            drawOutcome(dice1, dice2);
+            poopCount++;
+            poopCountDisplay.innerText = poopCount;
+        });
+
+        // Initial draw
+        ctx.fillStyle = '#333';
+        ctx.font = '20px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText("Click 'Roll Dice' to see where you poop!", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+    </script>
+</body>
+</html>
